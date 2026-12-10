@@ -1,0 +1,59 @@
+SystemName   b2
+SystemLabel  b2
+
+NumberOfAtoms    11
+NumberOfSpecies  3
+
+%block ChemicalSpeciesLabel
+  1  5  B
+  2  6  C
+  3  35  Br
+%endblock ChemicalSpeciesLabel
+
+LatticeConstant 1.0 Ang
+%block LatticeVectors
+0.000000000000 3.503321768606 3.503321768606
+3.503321768606 0.000000000000 3.503321768606
+3.503321768606 3.503321768606 0.000000000000
+%endblock LatticeVectors
+
+AtomicCoordinatesFormat Fractional
+%block AtomicCoordinatesAndAtomicSpecies
+  0.2500000000 0.2500000000 0.2500000000  1
+  0.7500000000 0.7500000000 0.7500000000  1
+  0.8878275533 0.8878275533 0.8878275533  2
+  0.1121724467 0.1121724467 0.1121724467  2
+  0.8878275533 0.3365173400 0.8878275533  2
+  0.1121724467 0.6634826600 0.1121724467  2
+  0.8878275533 0.8878275533 0.3365173400  2
+  0.1121724467 0.1121724467 0.6634826600  2
+  0.3365173400 0.8878275533 0.8878275533  2
+  0.6634826600 0.1121724467 0.1121724467  2
+  0.5000000000 0.5000000000 0.5000000000  3
+%endblock AtomicCoordinatesAndAtomicSpecies
+
+PAO.BasisSize DZP
+XC.Functional GGA
+XC.Authors PBEsol
+MeshCutoff 400.0 Ry
+Spin non-polarized
+ElectronicTemperature 0.0250 eV
+
+%block kgrid.MonkhorstPack
+  4 0 0  0.0
+  0 4 0  0.0
+  0 0 4  0.0
+%endblock kgrid.MonkhorstPack
+
+DM.MixingWeight 0.15
+DM.NumberPulay 6
+SCF.DM.Tolerance 1.0e-5
+
+SaveHS T
+WriteEigenvalues T
+
+Siesta2Wannier90.WriteMmn T
+Siesta2Wannier90.WriteEig T
+CDF.Save F
+Siesta2Wannier90.NumberOfBands 50
+MaxSCFIterations 160

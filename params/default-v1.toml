@@ -1,0 +1,29 @@
+# Default parameters. Values match a B2C8Br reference fdf that ran on SIESTA 5.4.
+# The k-mesh rule and pseudopotential checksums are not set here yet.
+
+name = "default-v1"
+version = 1
+
+mesh_cutoff_ry = 400.0
+spin = "non-polarized"
+electronic_temperature_ev = 0.025
+
+[basis]
+size = "DZP"
+
+[xc]
+functional = "GGA"
+authors = "PBEsol"
+
+[scf]
+mixing_weight = 0.15
+pulay_history = 6
+dm_tolerance = 1.0e-5
+max_iterations = 160
+
+[output]
+save_hs = true
+write_eigenvalues = true
+
+[pseudo]
+family = "pseudodojo-pbesol-psml"

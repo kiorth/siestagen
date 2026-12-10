@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "siestagen"
+version = "0.1.0"
+description = "Deterministic SIESTA input generator"
+requires-python = ">=3.10"
+dependencies = [
+    "ase",
+    "tomli>=1.1; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["siestagen*"]
+
+[tool.black]
+target-version = ["py310"]

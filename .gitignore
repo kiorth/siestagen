@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+build/
+.pytest_cache/
+
+# local developer files, kept in their own repo
+devtools/
+CLAUDE.md
+AGENTS.md
+.claude/
