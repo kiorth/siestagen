@@ -58,7 +58,12 @@ def test_hash_changes_with_value(default_params):
         (lambda d: d.update(basis="DZP"), "expected a table"),
         (lambda d: d["basis"].update(size="QZP"), "not in"),
         (lambda d: d.update(spin="collinear"), "not in"),
-        (lambda d: d.update(electronic_temperature_ev=0.0), "must be positive"),
+        (lambda d: d["smearing"].update(occupation_function="mv"), "not in"),
+        (lambda d: d["smearing"].update(mp_order=0), "must be positive"),
+        (
+            lambda d: d["smearing"].update(electronic_temperature_ev=0.0),
+            "must be positive",
+        ),
         (lambda d: d.update(k_spacing_inv_ang=0.0), "must be positive"),
         (lambda d: d.update(k_spacing_inv_ang=float("inf")), "finite"),
         (lambda d: d.update(k_spacing_inv_ang=float("nan")), "finite"),

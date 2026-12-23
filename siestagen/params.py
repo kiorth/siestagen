@@ -67,7 +67,11 @@ SCHEMA = {
     "mesh_cutoff_ry": float,
     "k_spacing_inv_ang": float,
     "spin": str,
-    "electronic_temperature_ev": float,
+    "smearing": {
+        "occupation_function": str,
+        "mp_order": int,
+        "electronic_temperature_ev": float,
+    },
     "basis": {"size": str},
     "xc": {"functional": str, "authors": str},
     "scf": {
@@ -84,12 +88,14 @@ CHOICES = {
     ("basis", "size"): {"SZ", "DZ", "SZP", "DZP", "TZP"},
     ("xc", "functional"): {"LDA", "GGA"},
     ("spin",): {"non-polarized", "polarized"},
+    ("smearing", "occupation_function"): {"FD", "MP", "Cold"},
 }
 
 POSITIVE = {
     ("mesh_cutoff_ry",),
     ("k_spacing_inv_ang",),
-    ("electronic_temperature_ev",),
+    ("smearing", "mp_order"),
+    ("smearing", "electronic_temperature_ev"),
     ("scf", "mixing_weight"),
     ("scf", "pulay_history"),
     ("scf", "dm_tolerance"),

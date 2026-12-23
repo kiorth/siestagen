@@ -94,7 +94,8 @@ def render(
         raise FdfError(f"kgrid {kgrid!r} must be three positive ints")
 
     mesh_cutoff = settings["mesh_cutoff_ry"]
-    temperature = settings["electronic_temperature_ev"]
+    smearing = settings["smearing"]
+    temperature = smearing["electronic_temperature_ev"]
     mixing_weight = settings["scf"]["mixing_weight"]
 
     lines = [
@@ -133,6 +134,11 @@ def render(
         f"XC.Authors {settings['xc']['authors']}",
         f"MeshCutoff {_exact(mesh_cutoff, _fixed(mesh_cutoff, 1))} Ry",
         f"Spin {settings['spin']}",
+        f"OccupationFunction {smearing['occupation_function']}",
+    ]
+    if smearing["occupation_function"] == "MP":
+        lines.append(f"OccupationMPOrder {smearing['mp_order']}")
+    lines += [
         f"ElectronicTemperature {_exact(temperature, _fixed(temperature, 4))} eV",
         "",
         "%block kgrid.MonkhorstPack",

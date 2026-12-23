@@ -49,20 +49,85 @@ def default_params():
     return params.load(DEFAULT_V1)
 
 
+def with_smearing(
+    default_params: params.Params, **smearing: str | int | float
+) -> params.Params:
+    """
+    `default_params` with other values in its `smearing` table.
+
+    Parameters
+    ----------
+    default_params : params.Params
+    **smearing : str | int | float
+        Keys of the `smearing` table and their values.
+
+    Returns
+    -------
+    params.Params
+        A copy; `hash` is that of `default_params`.
+    """
+    data = copy.deepcopy(default_params.data)
+    data["smearing"].update(smearing)
+    return dataclasses.replace(default_params, data=data)
+
+
 @pytest.fixture
 def b2_text(default_params):
-    """The fdf of B2C8Br from `render` with `default_params` and a 4x4x4 k-grid."""
-    return fdf.render(B2C8BR, default_params, "b2", (4, 4, 4))
+    """
+    The fdf of B2C8Br from `render` with the settings of the reference fdf.
+
+    These are `default_params` with Fermi-Dirac smearing at 0.025 eV, and a
+    4x4x4 k-grid.
+    """
+    fermi_dirac = with_smearing(
+        default_params, occupation_function="FD", electronic_temperature_ev=0.025
+    )
+    return fdf.render(B2C8BR, fermi_dirac, "b2", (4, 4, 4))
 
 
 def test_matches_reference_up_to_kgrid(b2_text):
     """
     Check that `render` writes the B2C8Br reference fdf byte for byte up to
-    the end of the `kgrid.MonkhorstPack` block.
+    the end of the `kgrid.MonkhorstPack` block, apart from the line
+    `OccupationFunction FD`, which the reference does not have.
     """
     ref = REFERENCE.read_text()
     cut = "%endblock kgrid.MonkhorstPack\n"
-    assert b2_text.split(cut)[0] == ref.split(cut)[0]
+    assert b2_text.count("OccupationFunction FD\n") == 1
+    text = b2_text.replace("OccupationFunction FD\n", "")
+    assert text.split(cut)[0] == ref.split(cut)[0]
+
+
+def test_default_smearing(default_params):
+    """
+    Check that `render` writes first-order Methfessel-Paxton at 0.2 eV with
+    `default-v1.toml`.
+    """
+    text = fdf.render(B2C8BR, default_params, "b2", (4, 4, 4))
+    assert (
+        "OccupationFunction MP\n"
+        "OccupationMPOrder 1\n"
+        "ElectronicTemperature 0.2000 eV\n"
+    ) in text
+
+
+def test_mp_order_from_params(default_params):
+    """Check that `render` writes the `mp_order` of the parameter file."""
+    second_order = with_smearing(default_params, mp_order=2)
+    text = fdf.render(B2C8BR, second_order, "b2", (4, 4, 4))
+    assert "OccupationMPOrder 2\n" in text
+
+
+@pytest.mark.parametrize("occupation_function", ["FD", "Cold"])
+def test_mp_order_only_with_mp(default_params, occupation_function):
+    """
+    Check that `render` leaves out `OccupationMPOrder` for Fermi-Dirac and for
+    cold smearing.
+    """
+    smeared = with_smearing(default_params, occupation_function=occupation_function)
+    text = fdf.render(B2C8BR, smeared, "b2", (4, 4, 4))
+    assert f"OccupationFunction {occupation_function}\n" in text
+    assert "OccupationMPOrder" not in text
 
 
 def test_kgrid_from_params(default_params):
@@ -122,9 +187,7 @@ def test_rejects_lossy_value(default_params):
     Check that `render` refuses an `ElectronicTemperature` of 0.02505 eV,
     which four decimals would round.
     """
-    data = copy.deepcopy(default_params.data)
-    data["electronic_temperature_ev"] = 0.02505
-    lossy = dataclasses.replace(default_params, data=data)
+    lossy = with_smearing(default_params, electronic_temperature_ev=0.02505)
     with pytest.raises(fdf.FdfError, match="would be written as"):
         fdf.render(B2C8BR, lossy, "b2", (4, 4, 4))
 

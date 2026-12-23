@@ -1,5 +1,7 @@
 # Default parameters. Values match a B2C8Br reference fdf that ran on SIESTA 5.4,
-# except the k-mesh, which is 4x4x4 there. Pseudopotential checksums are not set here yet.
+# except the k-mesh and the smearing: the reference has a 4x4x4 mesh and Fermi-Dirac
+# smearing at 0.025 eV.
+# Pseudopotential checksums are not set here yet.
 
 name = "default-v1"
 version = 1
@@ -7,7 +9,11 @@ version = 1
 mesh_cutoff_ry = 400.0
 k_spacing_inv_ang = 0.15  # n_i = ceil(|b_i| / k_spacing_inv_ang), |b_i| with 2π
 spin = "non-polarized"
-electronic_temperature_ev = 0.025
+
+[smearing]
+occupation_function = "MP"  # "FD" Fermi-Dirac, "MP" Methfessel-Paxton, "Cold" cold smearing
+mp_order = 1  # Methfessel-Paxton order; written to the fdf only for "MP"
+electronic_temperature_ev = 0.2  # smearing width
 
 [basis]
 size = "DZP"
