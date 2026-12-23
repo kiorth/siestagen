@@ -59,12 +59,16 @@ def test_hash_changes_with_value(default_params):
         (lambda d: d["basis"].update(size="QZP"), "not in"),
         (lambda d: d.update(spin="collinear"), "not in"),
         (lambda d: d.update(electronic_temperature_ev=0.0), "must be positive"),
+        (lambda d: d.update(k_spacing_inv_ang=0.0), "must be positive"),
+        (lambda d: d.update(k_spacing_inv_ang=float("inf")), "finite"),
+        (lambda d: d.update(k_spacing_inv_ang=float("nan")), "finite"),
     ],
 )
 def test_invalid(default_params, edit, message):
     """
     Check that `validate` refuses a missing or unknown key, a value of the
-    wrong type, a value outside its `CHOICES` and a value that is not positive.
+    wrong type, a value outside its `CHOICES` and a value that is not positive
+    and finite.
     """
     data = copy.deepcopy(default_params.data)
     edit(data)

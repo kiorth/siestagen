@@ -65,6 +65,15 @@ def test_matches_reference_up_to_kgrid(b2_text):
     assert b2_text.split(cut)[0] == ref.split(cut)[0]
 
 
+def test_kgrid_from_params(default_params):
+    """
+    Check that `render` without `kgrid` writes the 11x11x11 mesh of B2C8Br at
+    the `k_spacing_inv_ang` of 0.15 1/Angstrom in `default-v1.toml`.
+    """
+    expected = fdf.render(B2C8BR, default_params, "b2", (11, 11, 11))
+    assert fdf.render(B2C8BR, default_params, "b2") == expected
+
+
 def test_scf_settings_match_reference(b2_text):
     """
     Check that `render` writes the SCF and output lines of the B2C8Br
@@ -83,7 +92,7 @@ def test_same_text_under_any_hash_seed():
     script = (
         "import sys; from siestagen import fdf, params, structure; "
         "sys.stdout.write(fdf.render(structure.read_cif(sys.argv[1]), "
-        "params.load(sys.argv[2]), 'ag2f', (6, 6, 4)))"
+        "params.load(sys.argv[2]), 'ag2f'))"
     )
     texts = [
         subprocess.run(

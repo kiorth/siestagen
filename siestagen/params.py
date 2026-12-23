@@ -28,7 +28,7 @@ SCHEMA
 CHOICES
     The allowed values of the keys that take one of a fixed set.
 POSITIVE
-    The keys whose value must be greater than zero.
+    The keys whose value must be greater than zero and finite.
 
 Private utilities
 -----------------
@@ -40,6 +40,7 @@ _value_at
 
 import hashlib
 import json
+import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -64,6 +65,7 @@ SCHEMA = {
     "name": str,
     "version": int,
     "mesh_cutoff_ry": float,
+    "k_spacing_inv_ang": float,
     "spin": str,
     "electronic_temperature_ev": float,
     "basis": {"size": str},
@@ -86,6 +88,7 @@ CHOICES = {
 
 POSITIVE = {
     ("mesh_cutoff_ry",),
+    ("k_spacing_inv_ang",),
     ("electronic_temperature_ev",),
     ("scf", "mixing_weight"),
     ("scf", "pulay_history"),
@@ -170,7 +173,8 @@ def validate(data: dict) -> None:
     ------
     ParamsError
         If a key is missing or unknown, a value has the wrong type, a value is
-        not one of its `CHOICES`, or a `POSITIVE` value is zero or negative.
+        not one of its `CHOICES`, or a `POSITIVE` value is not positive and
+        finite.
     """
     _check_keys_and_types(data, SCHEMA, "")
     for keys, allowed in CHOICES.items():
@@ -178,8 +182,8 @@ def validate(data: dict) -> None:
         if value not in allowed:
             raise ParamsError(f"{'.'.join(keys)}: {value!r} not in {sorted(allowed)}")
     for keys in sorted(POSITIVE):
-        if _value_at(data, keys) <= 0:
-            raise ParamsError(f"{'.'.join(keys)}: must be positive")
+        if not 0 < _value_at(data, keys) < math.inf:
+            raise ParamsError(f"{'.'.join(keys)}: must be positive and finite")
 
 
 def content_hash(data: dict) -> str:

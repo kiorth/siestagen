@@ -37,6 +37,7 @@ _logical
 
 import re
 
+from siestagen.kmesh import kgrid_from_spacing
 from siestagen.params import Params
 from siestagen.structure import Structure
 
@@ -53,7 +54,7 @@ def render(
     structure: Structure,
     params: Params,
     label: str,
-    kgrid: tuple[int, int, int],
+    kgrid: tuple[int, int, int] | None = None,
 ) -> str:
     """
     The fdf text of one SCF run.
@@ -67,8 +68,9 @@ def render(
     label : str
         `SystemName` and `SystemLabel`; SIESTA names its output files
         `<label>.*`. Letters, digits, `_`, `.` and `-` only.
-    kgrid : tuple[int, int, int]
-        Unshifted Monkhorst-Pack mesh along the three lattice vectors.
+    kgrid : tuple[int, int, int] | None, default None
+        Unshifted Monkhorst-Pack mesh along the three reciprocal lattice
+        vectors; None computes the mesh from `k_spacing_inv_ang` of `params`.
 
     Returns
     -------
@@ -80,13 +82,17 @@ def render(
     FdfError
         If `label` does not match `LABEL_PATTERN`, `kgrid` is not three
         positive ints, or a value of `params` would be rounded when written.
+    KmeshError
+        If `kgrid` is None and spglib finds no symmetry for `structure`.
     """
     if not LABEL_PATTERN.match(label):
         raise FdfError(f"label {label!r} must match {LABEL_PATTERN.pattern}")
+    settings = params.data
+    if kgrid is None:
+        kgrid = kgrid_from_spacing(structure, settings["k_spacing_inv_ang"])
     if len(kgrid) != 3 or any(type(n) is not int or n < 1 for n in kgrid):
         raise FdfError(f"kgrid {kgrid!r} must be three positive ints")
 
-    settings = params.data
     mesh_cutoff = settings["mesh_cutoff_ry"]
     temperature = settings["electronic_temperature_ev"]
     mixing_weight = settings["scf"]["mixing_weight"]

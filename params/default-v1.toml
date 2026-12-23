@@ -1,10 +1,11 @@
-# Default parameters. Values match a B2C8Br reference fdf that ran on SIESTA 5.4.
-# The k-mesh rule and pseudopotential checksums are not set here yet.
+# Default parameters. Values match a B2C8Br reference fdf that ran on SIESTA 5.4,
+# except the k-mesh, which is 4x4x4 there. Pseudopotential checksums are not set here yet.
 
 name = "default-v1"
 version = 1
 
 mesh_cutoff_ry = 400.0
+k_spacing_inv_ang = 0.15  # n_i = ceil(|b_i| / k_spacing_inv_ang), |b_i| with 2π
 spin = "non-polarized"
 electronic_temperature_ev = 0.025
 

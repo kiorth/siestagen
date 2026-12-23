@@ -9,6 +9,8 @@ description = "Deterministic SIESTA input generator"
 requires-python = ">=3.10"
 dependencies = [
     "ase",
+    "numpy",
+    "spglib>=2.5",
     "tomli>=1.1; python_version < '3.11'",
 ]
 
